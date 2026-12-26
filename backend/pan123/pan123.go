@@ -31,12 +31,13 @@ import (
 )
 
 const (
-	primaryBaseURL  = "https://www.123pan.cn"
-	fallbackBaseURL = "https://api.123278.com"
-	minSleep        = 20 * time.Millisecond
-	maxSleep        = 10 * time.Second
-	decayConstant   = 2
-	defaultChunk    = 100
+	primaryBaseURL    = "https://www.123pan.cn"
+	fallbackBaseURL   = "https://api.123278.com"
+	personalSpaceType = 1
+	minSleep          = 20 * time.Millisecond
+	maxSleep          = 10 * time.Second
+	decayConstant     = 2
+	defaultChunk      = 100
 )
 
 var clientHeaders = map[string]string{
@@ -429,6 +430,7 @@ func (f *Fs) listItems(ctx context.Context, dirID string) ([]fileItem, error) {
 	for {
 		params := url.Values{
 			"driveId":              {"0"},
+			"spaceType":            {strconv.Itoa(personalSpaceType)},
 			"limit":                {strconv.Itoa(f.opt.ListChunk)},
 			"next":                 {"0"},
 			"orderBy":              {"file_id"},

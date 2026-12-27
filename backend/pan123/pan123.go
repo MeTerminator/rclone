@@ -267,6 +267,7 @@ func (f *Fs) callAPI(ctx context.Context, method, apiPath string, params url.Val
 
 		var httpResp *http.Response
 		err = f.pacer.Call(func() (bool, error) {
+			out = apiResp{}
 			var callErr error
 			if reqBody != nil {
 				httpResp, callErr = f.srv.CallJSON(ctx, &opts, reqBody, &out)
@@ -284,6 +285,9 @@ func (f *Fs) callAPI(ctx context.Context, method, apiPath string, params url.Val
 			}
 			if httpResp != nil && httpResp.StatusCode == http.StatusTooManyRequests {
 				return true, callErr
+			}
+			if callErr == nil && out.Code == 100011 {
+				return true, fmt.Errorf("123pan rate limited %s (code=%d): %s", apiPath, out.Code, out.Message)
 			}
 			return shouldRetry(ctx, httpResp, callErr)
 		})
